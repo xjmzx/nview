@@ -5,6 +5,7 @@ import { StarRow } from "./StarRow";
 import { GenreDotChip } from "./GenreDotChip";
 import { LeafDots } from "./LeafDots";
 import { useReactions } from "../hooks/useReactions";
+import { useLabelLibrary, parentForLabel } from "../hooks/useLabelLibrary";
 import { RELEASE_KIND } from "../config";
 import { externalRef, hostnameOf, type Release } from "../lib/nostr";
 import { sourcePlatform } from "../lib/source";
@@ -73,7 +74,13 @@ function MetaCell({ label, value }: { label: string; value?: string }) {
 // Slim two-column metadata strip beneath the cover — replaces the tall
 // field list. Column 1: year / medium / format; column 2: label / country
 // / category.
-function MetaBar({ release }: { release: Release }) {
+function MetaBar({
+  release,
+  labelParent,
+}: {
+  release: Release;
+  labelParent: string | null;
+}) {
   return (
     <div
       className="mt-4 grid grid-cols-2 gap-x-5 rounded-lg bg-surface/60
@@ -90,6 +97,7 @@ function MetaBar({ release }: { release: Release }) {
       </dl>
       <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-2 gap-y-1 text-xs">
         <MetaCell label="label" value={release.label} />
+        {labelParent && <MetaCell label="part of" value={labelParent} />}
         <MetaCell label="country" value={release.country} />
         <MetaCell label="category" value={release.category} />
         <MetaCell
@@ -113,6 +121,9 @@ export function ReleaseDetail({ release, onRequireLogin }: Props) {
   const { forAddr } = useReactions();
   const addr = `${RELEASE_KIND}:${release.pubkey}:${release.d}`;
   const { up, down } = forAddr(addr);
+  // The owner's labels.v1 manifest, for a sublabel's parent label.
+  const { library } = useLabelLibrary(release.pubkey);
+  const labelParent = parentForLabel(library, release.label);
 
   // Drop the bare "discogs.com" source link when a Discogs external-id pill
   // already covers it — keep the canonical pill, lose the redundant link.
@@ -143,7 +154,7 @@ export function ReleaseDetail({ release, onRequireLogin }: Props) {
         <ReactionButton release={release} onRequireLogin={onRequireLogin} />
       </div>
 
-      <MetaBar release={release} />
+      <MetaBar release={release} labelParent={labelParent} />
 
       {showSource && (() => {
         const src = release.source;

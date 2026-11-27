@@ -101,4 +101,26 @@ describe("parseLabelLibrary — labels.v1 conformance", () => {
     expect(Object.keys(lib!.labels)).toEqual(["good"]);
     expect(lib!.labels.good.image).toBe("https://example/good.jpg");
   });
+
+  it("keeps parent (sublabels), with or without an image", () => {
+    const ev = {
+      content: JSON.stringify({
+        schemaVersion: "labels.v1",
+        labels: {
+          Clone: { image: "https://example/clone.jpg" },
+          "Clone Aqualung Series": { image: "https://example/aq.jpg", parent: "Clone" },
+          "Clone Basement Series": { parent: "Clone" },
+          Self: { image: "https://example/self.jpg", parent: "Self" },
+        },
+      }),
+    } as unknown as NostrEvent;
+    const lib = parseLabelLibrary(ev)!;
+    expect(lib.labels["Clone Aqualung Series"]).toEqual({
+      image: "https://example/aq.jpg",
+      parent: "Clone",
+    });
+    expect(lib.labels["Clone Basement Series"]).toEqual({ parent: "Clone" });
+    expect(lib.labels.Clone.parent).toBeUndefined();
+    expect(lib.labels.Self.parent).toBeUndefined();
+  });
 });

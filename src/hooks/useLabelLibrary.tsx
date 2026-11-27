@@ -74,3 +74,12 @@ export function imageForLabel(
   if (!library || !name) return null;
   return library.labels[name]?.image ?? null;
 }
+
+/** The parent label of a sublabel (labels.v1 `parent`), or null. */
+export function parentForLabel(
+  library: LabelLibrary | null,
+  name: string | undefined,
+): string | null {
+  if (!library || !name) return null;
+  return library.labels[name]?.parent ?? null;
+}

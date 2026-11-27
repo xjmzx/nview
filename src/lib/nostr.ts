@@ -229,9 +229,14 @@ export function parseProfile(event: NostrEvent): Profile {
 // image URL. Wire schema vendored at `schema/labels.v1.json`. Mirror of
 // glmps's parser + hook; ndisc.view is the third consumer of this contract.
 
-/** Entry in the owner's record-label image library (labels.v1). */
+/**
+ * Entry in the owner's record-label image library (labels.v1). `parent` names
+ * the label this one is a sublabel of (2026-11-26 amendment); an entry may
+ * carry `parent` with no `image`.
+ */
 export type LabelLibraryEntry = {
-  image: string;
+  image?: string;
+  parent?: string;
 };
 
 export type LabelLibrary = {
@@ -251,13 +256,14 @@ export function parseLabelLibrary(event: NostrEvent): LabelLibrary | null {
     if (!parsed.labels || typeof parsed.labels !== "object") return null;
     const labels: Record<string, LabelLibraryEntry> = {};
     for (const [name, entry] of Object.entries(parsed.labels)) {
-      if (
-        entry &&
-        typeof entry === "object" &&
-        typeof (entry as { image?: unknown }).image === "string"
-      ) {
-        labels[name] = { image: (entry as { image: string }).image };
+      if (!entry || typeof entry !== "object") continue;
+      const { image, parent } = entry as { image?: unknown; parent?: unknown };
+      const e: LabelLibraryEntry = {};
+      if (typeof image === "string" && image) e.image = image;
+      if (typeof parent === "string" && parent.trim() && parent !== name) {
+        e.parent = parent;
       }
+      if (e.image || e.parent) labels[name] = e;
     }
     return { schemaVersion: "labels.v1", labels };
   } catch {
