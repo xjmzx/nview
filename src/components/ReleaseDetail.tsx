@@ -9,6 +9,7 @@ import { useLabelLibrary, parentForLabel } from "../hooks/useLabelLibrary";
 import { RELEASE_KIND } from "../config";
 import { externalRef, hostnameOf, type Release } from "../lib/nostr";
 import { sourcePlatform } from "../lib/source";
+import { sourceRepeatsId, sourceSiteName } from "../lib/sourceLink";
 
 interface Props {
   release: Release;
@@ -125,14 +126,10 @@ export function ReleaseDetail({ release, onRequireLogin }: Props) {
   const { library } = useLabelLibrary(release.pubkey);
   const labelParent = parentForLabel(library, release.label);
 
-  // Drop the bare "discogs.com" source link when a Discogs external-id pill
-  // already covers it — keep the canonical pill, lose the redundant link.
-  const hasDiscogsId = release.externalIds.some(
-    (i) => externalRef(i)?.kind === "discogs",
-  );
+  // Hide the source only when it repeats the release's own Discogs pill. A
+  // Discogs master or another release is a real source, so it shows.
   const showSource =
-    !!release.source &&
-    !(hostnameOf(release.source) === "discogs.com" && hasDiscogsId);
+    !!release.source && !sourceRepeatsId(release.source, release.externalIds);
 
   return (
     <main className="flex-1 w-full max-w-2xl mx-auto px-4 py-4">
@@ -168,7 +165,7 @@ export function ReleaseDetail({ release, onRequireLogin }: Props) {
             className="mt-3 inline-block text-sm text-accent underline break-all"
             style={platform ? { color: platform.color } : undefined}
           >
-            {platform?.label ?? hostnameOf(src) ?? src}
+            {platform?.label ?? sourceSiteName(src) ?? hostnameOf(src) ?? src}
           </a>
         );
       })()}
