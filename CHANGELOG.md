@@ -13,6 +13,22 @@ discrepancy. A change to the emitted event format is a coordinated
 `release.vN+1.json` bump, never an edit to a shipped version. This file tracks
 the shared `release.vN` contract; the app's own version lives in `package.json`.
 
+## 0.1.0-beta.11 — 2026-12-02
+
+### A Discogs master shows as a source (2026-12-02)
+
+- The source link was hidden whenever it was on discogs.com and the release had a Discogs ID, to avoid repeating the Discogs pill. ndisc 0.14.0 can now save a Discogs master as a release's source next to its ID, and that was hidden too. Now only a link to the release's own Discogs release is hidden.
+- A master is named "Discogs master", so it isn't taken for the exact release, and a link to a different Discogs release is named "Discogs".
+- The rule is in `src/lib/sourceLink.ts`, vendored byte-identical with glmps.upleb.uk and glmps.nfunc.xyz, with ten tests.
+
+### Sublabels show their parent label (2026-11-27)
+
+- `labels.v1` re-vendored from ndisc (2026-11-26 amendment: optional `parent`). The release screen reads the author's labels manifest and shows a "part of" row under a sublabel's label.
+
+### New iOS icon (2026-11-27)
+
+- A lavender mark on a #616194 ground, square and full-bleed, with no alpha channel. iOS applies its own corner mask.
+
 ## 0.1.0-beta.10 — 2026-11-08
 
 ### nos.lol and relay.primal.net are dropped from saved lists (2026-11-08)
