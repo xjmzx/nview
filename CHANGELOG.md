@@ -13,6 +13,18 @@ discrepancy. A change to the emitted event format is a coordinated
 `release.vN+1.json` bump, never an edit to a shipped version. This file tracks
 the shared `release.vN` contract; the app's own version lives in `package.json`.
 
+## 0.1.0-beta.12 — 2026-12-06
+
+### The cover wall names the source (2026-12-06)
+
+- A cover tile showed a bare dot for the medium and nothing about where the
+  release came from. It now draws the overlay the rest of the suite uses: the
+  medium glyph and the source dot on one background, so the mark means the
+  same thing here as on a card. The backdrop is what keeps a hollow ring
+  readable over pale artwork.
+- `SourceDot` takes a size, so the cover wall can scale its dot down with the
+  tile. Every existing caller keeps the size it had.
+
 ## 0.1.0-beta.11 — 2026-12-02
 
 ### A Discogs master shows as a source (2026-12-02)
