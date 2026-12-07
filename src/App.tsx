@@ -30,6 +30,7 @@ import { useCycler, type CycleFacet } from "./hooks/useCycler";
 import { ViewToggle, type ViewMode } from "./components/ViewToggle";
 import { LoginModal } from "./components/LoginModal";
 import { Footer } from "./components/Footer";
+import { VersionChip } from "./components/VersionChip";
 import { Onboarding } from "./components/Onboarding";
 import { RelaySettings } from "./components/RelaySettings";
 import { CurrentView } from "./components/CurrentView";
@@ -329,7 +330,7 @@ export default function App() {
                    border-surface px-4 pt-[env(safe-area-inset-top)]"
       >
         {/* Permanent bar — stays on screen in both the list and detail view. */}
-        <div className="flex items-center justify-between gap-3 py-3">
+        <div className="flex items-center gap-2.5 py-3">
           <button
             type="button"
             onClick={() =>
@@ -344,7 +345,9 @@ export default function App() {
           >
             n<span className="text-accent">view</span>
           </button>
-          <div className="flex items-center gap-2 min-w-0">
+          {/* Version chip beside the wordmark (SUITE.md § top-bar grammar). */}
+          <VersionChip version={__APP_VERSION__} />
+          <div className="ml-auto flex items-center gap-2 min-w-0">
             {/* Three-view switcher: discography / stats / curated feed. */}
             <div className="flex items-center gap-0.5 rounded-lg bg-mauve/10 p-0.5 shrink-0">
               {TABS.map(({ key, Icon, label }) => (

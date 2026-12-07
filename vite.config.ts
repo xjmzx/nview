@@ -1,9 +1,16 @@
 import { defineConfig } from "vitest/config";
 import react from "@vitejs/plugin-react";
 import { VitePWA } from "vite-plugin-pwa";
+import pkg from "./package.json" with { type: "json" };
 
 // https://vite.dev/config/  (test block — https://vitest.dev/config/)
 export default defineConfig({
+  // The app version for the header chip (components/VersionChip.tsx). One
+  // web build ships to Android, iOS and the PWA, so package.json is the one
+  // source; the release bump keeps it in step with the native versions.
+  define: {
+    __APP_VERSION__: JSON.stringify(pkg.version),
+  },
   plugins: [
     react(),
     // PWA — makes ndisc-view installable as a standalone desktop/Android app
