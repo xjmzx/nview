@@ -1,4 +1,4 @@
-import { sourcePlatform, hasBandcampReceipt } from "../lib/source";
+import { sourcePlatform } from "../lib/source";
 import type { Release } from "../lib/nostr";
 
 type Props = {
@@ -11,8 +11,8 @@ type Props = {
 };
 
 /**
- * A small platform-coloured dot marking a release's origin (Bandcamp,
- * Boomkat, Bleep, Warp, Planet Mu) when one is detected from its published
+ * A small platform-coloured dot marking a release's origin (see
+ * SOURCE_PLATFORMS in lib/source.ts) when one is detected from its published
  * `source` tag. Companion to the medium glyph: shape there encodes
  * physical/digital, this dot's colour carries the origin platform. Returns null
  * when no platform is recognised. Mirrors the desktop ndisc source indicator.
@@ -20,8 +20,7 @@ type Props = {
 export function SourceDot({ release, className = "", size = 7 }: Props) {
   const platform = sourcePlatform(release);
   if (!platform) return null;
-  const purchased = platform.key === "bandcamp" && hasBandcampReceipt(release);
-  const label = purchased ? `${platform.label} · purchased` : platform.label;
+  const label = platform.label;
   return (
     <span
       title={`source: ${label}`}
