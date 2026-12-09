@@ -9,14 +9,12 @@ import type { Release } from "./nostr";
 // shared constant, NOT the site palette. The medium glyph's SHAPE already
 // encodes digital vs physical, so colour answers one question: *which store*.
 //
-// What a reader cannot see. ndisc colours most of the catalogue from a
-// per-release source label (Bandcamp, Apple Music, Record Store, …) that is
-// stored locally and never published, and from a Bandcamp purchase id that is
-// not published either. A reader has only the `source` link, which for most
-// releases is a Discogs catalogue page: a release link, not a store, so it
-// draws no dot. A reader therefore shows a dot on far fewer releases than
-// ndisc does, and the ones it shows can still differ: ndisc keeps a "Record
-// Store" release grey even when its link points at a store.
+// This roster is now the FALLBACK. Since release.v2's `acquired` tags
+// (2026-12) a republished release carries its sources itself, each with the
+// owner's own name and colour, and SourceDot draws those. Only a release with
+// no `acquired` tags (not yet republished, or no source chosen) falls back to
+// the platform its `source` link points at, which for most releases is a
+// Discogs catalogue page: a release link, not a store, so it draws no dot.
 //
 // There is deliberately no guess from the notes (the event content). Readers
 // used to call a release Bandcamp when its notes mentioned "bandcamp"; in the

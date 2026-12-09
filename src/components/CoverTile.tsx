@@ -50,7 +50,7 @@ export function CoverTile({ release, onSelect }: Props) {
               strokeWidth="1"
             />
           </svg>
-          <SourceDot release={release} size={6} />
+          <SourceDot release={release} size={6} max={2} />
         </span>
       </button>
     </li>

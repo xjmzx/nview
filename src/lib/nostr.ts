@@ -26,6 +26,12 @@ export type Release = {
   type?: string; // music | sample | stem | field-recording | message | other
   category?: string; // album | ep | single | compilation | mix | live | soundtrack | bootleg | miscellaneous
   source?: string; // outbound http(s) URL: Discogs release, Bandcamp, label store, etc.
+  // release.v2 additive (2026-12): where the release was obtained, one entry
+  // per `acquired` tag, in order (first = primary, at most 5). Names and
+  // colours are the owner's own: draw what is given, never look them up.
+  // `color` is "#rrggbb", or null for a neutral (grey) dot. Empty when the
+  // event has none; then the dot falls back to the `source` URL's platform.
+  acquired: Acquired[];
   externalIds: string[];
   tags: string[];
   // release.v2 — ordered 0–5 genre slots (slot 0 = primary). Empty on v1.
@@ -34,6 +40,22 @@ export type Release = {
   notes: string;
   event: NostrEvent;
 };
+
+export type Acquired = { name: string; color: string | null; partial: boolean };
+
+/** The `acquired` tags, in order: ["acquired", name, colour, "partial"?].
+ *  Strict-but-recoverable: a tag with no name drops out, a colour that isn't
+ *  "#rrggbb" draws grey, and anything past five is ignored. */
+export function parseAcquired(event: NostrEvent): Acquired[] {
+  return event.tags
+    .filter((t) => t[0] === "acquired" && (t[1] ?? "").trim() !== "")
+    .slice(0, 5)
+    .map((t) => ({
+      name: t[1].trim(),
+      color: /^#[0-9a-f]{6}$/i.test(t[2] ?? "") ? t[2].toLowerCase() : null,
+      partial: t[3] === "partial",
+    }));
+}
 
 export type Profile = {
   name?: string;
@@ -204,6 +226,7 @@ export function parseRelease(event: NostrEvent): Release | null {
     type: getTag(event, "type"),
     category: getTag(event, "category"),
     source: sourceUrlOf(getTag(event, "source")),
+    acquired: parseAcquired(event),
     externalIds: getAllTags(event, "i"),
     tags: getAllTags(event, "t"),
     genres: normaliseGenres(getAllTags(event, "genre")),

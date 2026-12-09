@@ -1,7 +1,7 @@
 # Changelog
 
-**Contract:** `release.v2` @ `1c3169bbb4a9333d1597c632c1f8b1681a613712f615bbff40e348caddb32fdf`
-(2026-11b genre round — 74 active slugs in three groups, 5 genre slots + additive `discs` tag)
+**Contract:** `release.v2` @ `b2e2524831d1d92595972024363b757e65fd0ba9c60d8ee17ecdabd6dbffcda8`
+(2026-12 additive `acquired` tag; 2026-11b genre round — 74 active slugs, 5 genre slots + additive `discs` tag)
 
 **Feed contract:** `feed.v1` @ `077fe7a6f70831ccf7c9640185c29e0b9c289ea22a1e4283064a1803ed1ea50c`
 (kind:31239 feed-note channel — frozen 2026-06-23, pinned by `schema/feed.v1.json.sha256`)
@@ -12,6 +12,20 @@ truth: [xjmzx/ndisc](https://github.com/xjmzx/ndisc) — ndisc wins on any
 discrepancy. A change to the emitted event format is a coordinated
 `release.vN+1.json` bump, never an edit to a shipped version. This file tracks
 the shared `release.vN` contract; the app's own version lives in `package.json`.
+
+## Unreleased
+
+### Added — a dot per source (release.v2 `acquired`, re-vendored 2026-12-10)
+
+- `release.v2.json` re-vendored from ndisc: SHA `1c3169bb…` → `b2e2524c…`.
+  Additive: an optional, repeatable `acquired` tag,
+  `["acquired", <name>, <colour>, "partial"?]`, one per source, up to five.
+- `Release.acquired` (`parseAcquired`): strict-but-recoverable, as in glmps.
+- `SourceDot` draws one dot per source, in order, in the owner's colours (grey
+  for a neutral source, faded when partial); the cover tile shows two and a
+  "+n". Without `acquired` tags it falls back to the `source` link's platform.
+- Shows only on releases ndisc has republished since it started publishing
+  sources.
 
 ## 0.1.0-beta.12 — 2026-12-06
 

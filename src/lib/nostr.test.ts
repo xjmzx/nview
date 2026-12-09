@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import type { Event as NostrEvent } from "nostr-tools";
-import { parseLabelLibrary, parseRelease } from "./nostr";
+import { parseAcquired, parseLabelLibrary, parseRelease } from "./nostr";
 
 // Parse-conformance test — pins parseRelease to the frozen release.v1
 // contract (schema/release.v1.json, canonical in xjmzx/ndisc). A failure
@@ -122,5 +122,43 @@ describe("parseLabelLibrary — labels.v1 conformance", () => {
     expect(lib.labels["Clone Basement Series"]).toEqual({ parent: "Clone" });
     expect(lib.labels.Clone.parent).toBeUndefined();
     expect(lib.labels.Self.parent).toBeUndefined();
+  });
+});
+
+describe("parseAcquired — release.v2 `acquired` (2026-12)", () => {
+  const ev = (tags: string[][]) =>
+    ({ kind: 31237, content: "", tags: [["d", "disco-vault:1"], ...tags] }) as unknown as NostrEvent;
+
+  it("keeps every source in order, with colour, grey and partial", () => {
+    expect(
+      parseAcquired(
+        ev([
+          ["acquired", "Bandcamp", "#1DA0C3"],
+          ["acquired", "Apple Music", "#fa2d48", "partial"],
+          ["acquired", "Record Store", ""],
+        ]),
+      ),
+    ).toEqual([
+      { name: "Bandcamp", color: "#1da0c3", partial: false },
+      { name: "Apple Music", color: "#fa2d48", partial: true },
+      { name: "Record Store", color: null, partial: false },
+    ]);
+  });
+
+  it("drops nameless tags, greys a bad colour, stops at five", () => {
+    const got = parseAcquired(
+      ev([
+        ["acquired", ""],
+        ["acquired", "A", "red"],
+        ...["B", "C", "D", "E", "F"].map((n) => ["acquired", n, "#000000"]),
+      ]),
+    );
+    expect(got.map((a) => a.name)).toEqual(["A", "B", "C", "D", "E"]);
+    expect(got[0].color).toBeNull();
+  });
+
+  it("is empty with no acquired tags, and parseRelease carries it", () => {
+    expect(parseAcquired(ev([]))).toEqual([]);
+    expect(parseRelease(ev([["acquired", "Bandcamp", "#1da0c3"]]))?.acquired).toHaveLength(1);
   });
 });
